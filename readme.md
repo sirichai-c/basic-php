@@ -1,52 +1,48 @@
-# Basic PHP Form that writes to SQLite 3
+# แบบฟอร์ม PHP พื้นฐานที่บันทึกข้อมูลลง SQLite 3
 
-> **Status: archived.** A small tutorial from 2022, kept as a reference. It is a learning example: it has no login,
-> no spam protection and no way to read the comments back, so do not put it on a public site as it is.
+> **สถานะ: เก็บถาวรแล้ว** บทแนะนำสั้น ๆ จากปี 2022 ที่เก็บไว้ใช้อ้างอิง ตัวอย่างนี้มีไว้เพื่อการเรียนรู้ ไม่มีระบบเข้าสู่ระบบ ไม่มีการป้องกันสแปม และไม่มีวิธีเรียกดูความคิดเห็นผ่านเว็บ จึงไม่ควรนำไปใช้บนเว็บไซต์สาธารณะในสภาพปัจจุบัน
 
-A form with a name, an email and a comment. When you send it, [HandleForm.php](./HandleForm.php) saves it to a
-SQLite 3 database. It needs PHP 8 with the SQLite3 extension (`php -m | grep -i sqlite3`) and the `sqlite3` command.
+แบบฟอร์มนี้มีช่องสำหรับชื่อ อีเมล และความคิดเห็น เมื่อส่งแบบฟอร์ม [HandleForm.php](./HandleForm.php) จะบันทึกข้อมูลลงฐานข้อมูล SQLite 3 ต้องใช้ PHP 8 ที่เปิดใช้งานส่วนขยาย SQLite3 (ตรวจสอบด้วย `php -m | grep -i sqlite3`) และมีคำสั่ง `sqlite3`
 
-## Run it
+## วิธีใช้งาน
 
-Create the database file and the table (the table is described in [responses.sql](./responses.sql)):
+สร้างไฟล์ฐานข้อมูลและตารางตามโครงสร้างใน [responses.sql](./responses.sql)
 
 ```sh
 sqlite3 form_log.db < responses.sql
 ```
 
-Start PHP's built-in server:
+เริ่มเซิร์ฟเวอร์ที่มาพร้อมกับ PHP
 
 ```sh
 php -S localhost:8000
 ```
 
-Open http://localhost:8000, send the form, and look at what was saved:
+เปิด http://localhost:8000 ส่งแบบฟอร์ม แล้วดูข้อมูลที่บันทึกไว้ด้วยคำสั่งนี้
 
 ```sh
 sqlite3 form_log.db "SELECT * FROM responses;"
 ```
 
-## How it works
+## การทำงานของแต่ละไฟล์
 
-| File | Does |
+| ไฟล์ | หน้าที่ |
 |---|---|
-| [index.php](./index.php) | the HTML form, which posts to `HandleForm.php` |
-| [HandleForm.php](./HandleForm.php) | checks the three fields are filled, inserts them with a prepared statement, thanks you |
-| [config.php](./config.php) | opens the database file (`form_log.db`) and names the table |
-| [responses.sql](./responses.sql) | the table: `id`, `name`, `email`, `comment` |
+| [index.php](./index.php) | แสดงแบบฟอร์ม HTML ที่ส่งข้อมูลไปยัง `HandleForm.php` ด้วยเมธอด POST |
+| [HandleForm.php](./HandleForm.php) | ตรวจว่ากรอกครบทั้งสามช่อง บันทึกข้อมูลด้วยคำสั่ง SQL แบบเตรียมไว้ล่วงหน้า (prepared statement) และแสดงข้อความขอบคุณ |
+| [config.php](./config.php) | เปิดไฟล์ฐานข้อมูล (`form_log.db`) และกำหนดชื่อตาราง |
+| [responses.sql](./responses.sql) | กำหนดตารางที่มีคอลัมน์ `id`, `name`, `email` และ `comment` |
 
-## Live Coding 📷
+## วิดีโอเขียนโค้ดสด 📷
 
-[![Live Coding](./live_coding.png)](https://youtu.be/tjFvfxaQd_k)
+[![วิดีโอเขียนโค้ดสด](./live_coding.png)](https://youtu.be/tjFvfxaQd_k)
 
-[Link](https://youtu.be/tjFvfxaQd_k)
+[ดูวิดีโอ](https://youtu.be/tjFvfxaQd_k)
 
-## Security notes
+## หมายเหตุด้านความปลอดภัย
 
-The first version of this tutorial built the SQL by pasting the form values into the query (a *SQL injection* hole)
-and printed the name back as raw HTML (a *cross-site scripting* hole). Both are fixed: the query is now a prepared
-statement and the output is escaped with `htmlspecialchars`. If you copy this, keep those two.
+บทแนะนำเวอร์ชันแรกนำค่าจากแบบฟอร์มมาต่อในคำสั่ง SQL โดยตรง ทำให้เกิดช่องโหว่ *SQL injection* และแสดงชื่อเป็น HTML โดยตรง ทำให้เกิดช่องโหว่ *cross-site scripting* ทั้งสองจุดได้รับการแก้ไขแล้ว โดยใช้ prepared statement สำหรับคำสั่ง SQL และใช้ `htmlspecialchars` เพื่อแปลงอักขระพิเศษก่อนแสดงผล หากนำตัวอย่างนี้ไปใช้ ให้คงการป้องกันทั้งสองอย่างไว้
 
-## License
+## สัญญาอนุญาต
 
-MIT, see [LICENSE](./LICENSE).
+ใช้สัญญาอนุญาต MIT ดูรายละเอียดใน [LICENSE](./LICENSE)
